@@ -192,6 +192,7 @@
   var ESTRELA = '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
   var canais = [], categorias = [];
   var situacao = null;      // null = ainda não dá para saber
+  var recente = true;       // falso = informação com mais de 15 minutos: o vídeo pode já ter trocado
   var aberto = null;        // canal na tela
   var filtro = "Todos";
   var digitado = "", relogioDigito = null;
@@ -211,7 +212,8 @@
   }
   function semAcento(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function info(canal) { return (situacao && situacao[canal.id]) || null; }
-  function foraDoAr(canal) { var i = info(canal); return Boolean(i && !i.aoVivo); }
+  // programa marcado cuja hora já chegou conta como "pode estar no ar"
+  function foraDoAr(canal) { var i = info(canal); return Boolean(i && !i.aoVivo && !(i.comeca && i.comeca <= Date.now())); }
   function noArCerto(canal) { var i = info(canal); return Boolean(i && i.aoVivo); }
   function eFavorito(canal) { return favoritos.indexOf(canal.id) >= 0; }
   function cria(tag, classe, texto) {
@@ -369,7 +371,8 @@
   if (/\.github\.io$/.test(location.hostname)) { fonte = "agora.json"; }
   function atualiza() {
     pega(fonte + "?" + Date.now()).then(function (r) {
-      var velho = r.atualizado !== undefined && Date.now() - r.atualizado > 2 * 60 * 60 * 1000;
+      var idade = r.atualizado === undefined ? 0 : Date.now() - r.atualizado, velho = idade > 2 * 60 * 60 * 1000;
+      recente = idade < 15 * 60 * 1000;
       situacao = velho ? {} : r.situacao;  // robô parado: mostra todos os canais, sem afirmar quem está no ar
       $("aviso").textContent = r.consultando && !canais.some(noArCerto) ? "Vendo o que está no ar…" : "";
       $("rodape").textContent = /^(localhost|127\.)/.test(location.hostname) && r.endereco ?
@@ -392,7 +395,7 @@
     tiraVideo();
     $("semsinal").hidden = true;
     quadro.src = "https://www.youtube.com/embed/" +
-      (i && i.video ? i.video + "?" : "live_stream?channel=" + canal.id + "&") + "autoplay=1&rel=0&playsinline=1&hl=pt-BR";
+      (recente && i && i.video ? i.video + "?" : "live_stream?channel=" + canal.id + "&") + "autoplay=1&rel=0&playsinline=1&hl=pt-BR";
     quadro.title = canal.nome;
     quadro.setAttribute("allow", "autoplay; encrypted-media; fullscreen; picture-in-picture");
     quadro.setAttribute("allowfullscreen", "");

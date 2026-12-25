@@ -23,6 +23,8 @@ async function consultaCanal(id) {
   });
   if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
   const html = await resposta.text();
+  // Sem isto, um bloqueio do YouTube viraria "fora do ar" em todos os canais.
+  if (html.includes('"status":"LOGIN_REQUIRED"')) throw new Error("o YouTube pediu login (acesso bloqueado)");
   // O "isLiveNow" da página vem e some; o que não falha é o bloco "videoDetails" do vídeo.
   const inicio = html.indexOf('"videoDetails":{');
   if (inicio < 0) {
