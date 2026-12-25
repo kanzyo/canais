@@ -192,7 +192,6 @@
   var ESTRELA = '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
   var canais = [], categorias = [];
   var situacao = null;      // null = ainda não dá para saber
-  var recente = true;       // falso = informação com mais de 15 minutos: o vídeo pode já ter trocado
   var aberto = null;        // canal na tela
   var filtro = "Todos";
   var digitado = "", relogioDigito = null;
@@ -213,7 +212,7 @@
   function semAcento(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function info(canal) { return (situacao && situacao[canal.id]) || null; }
   // programa marcado cuja hora já chegou conta como "pode estar no ar"
-  function foraDoAr(canal) { var i = info(canal); return Boolean(i && !i.aoVivo && !(i.comeca && i.comeca <= Date.now())); }
+  function foraDoAr(canal) { var i = info(canal); return Boolean(i && !i.aoVivo && !i.talvez && !(i.comeca && i.comeca <= Date.now())); }
   function noArCerto(canal) { var i = info(canal); return Boolean(i && i.aoVivo); }
   function eFavorito(canal) { return favoritos.indexOf(canal.id) >= 0; }
   function cria(tag, classe, texto) {
@@ -265,7 +264,7 @@
     abrir.setAttribute("data-foco", "abrir-" + canal.id);
     if (!fora) {
       var foto = cria("span", "foto");
-      if (i && i.video) {
+      if (i && i.aoVivo && i.video) {
         foto.style.backgroundImage = "url(https://i.ytimg.com/vi/" + i.video + "/mqdefault.jpg)";
         foto.appendChild(cria("span", "selo", "Ao vivo"));
       } else {
@@ -371,9 +370,10 @@
   if (/\.github\.io$/.test(location.hostname)) { fonte = "agora.json"; }
   function atualiza() {
     pega(fonte + "?" + Date.now()).then(function (r) {
-      var idade = r.atualizado === undefined ? 0 : Date.now() - r.atualizado, velho = idade > 2 * 60 * 60 * 1000;
-      recente = idade < 15 * 60 * 1000;
-      situacao = velho ? {} : r.situacao;  // robô parado: mostra todos os canais, sem afirmar quem está no ar
+      var velho = r.atualizado !== undefined && Date.now() - r.atualizado > 2 * 60 * 60 * 1000;
+      situacao = velho ? {} : r.situacao;
+      // informação velha: mostra todos os canais sem afirmar quem está no ar, mas guarda o último vídeo conhecido
+      if (velho) { Object.keys(r.situacao).forEach(function (id) { if (r.situacao[id].video) { situacao[id] = { talvez: true, video: r.situacao[id].video }; } }); }
       $("aviso").textContent = r.consultando && !canais.some(noArCerto) ? "Vendo o que está no ar…" : "";
       $("rodape").textContent = /^(localhost|127\.)/.test(location.hostname) && r.endereco ?
         "Em uma TV ligada nesta mesma internet, digite no navegador: " + r.endereco.replace("http://", "") : "";
@@ -395,7 +395,7 @@
     tiraVideo();
     $("semsinal").hidden = true;
     quadro.src = "https://www.youtube.com/embed/" +
-      (recente && i && i.video ? i.video + "?" : "live_stream?channel=" + canal.id + "&") + "autoplay=1&rel=0&playsinline=1&hl=pt-BR";
+      (i && i.video ? i.video + "?" : "live_stream?channel=" + canal.id + "&") + "autoplay=1&rel=0&playsinline=1&hl=pt-BR";
     quadro.title = canal.nome;
     quadro.setAttribute("allow", "autoplay; encrypted-media; fullscreen; picture-in-picture");
     quadro.setAttribute("allowfullscreen", "");
