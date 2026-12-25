@@ -1,0 +1,37 @@
+{
+  "categorias": ["Esportes", "Notícias", "TV pública", "Religião", "Música e variados"],
+  "canais": [
+    { "numero": 10, "nome": "CazéTV", "categoria": "Esportes", "sobre": "Futebol e grandes eventos ao vivo", "id": "UCZiYbVptd3PVPf4f6eR6UaQ", "logo": "logos/10.jpg" },
+    { "numero": 11, "nome": "ge tv", "categoria": "Esportes", "sobre": "Esporte da Globo, de graça", "id": "UCgCKagVhzGnZcuP9bSMgMCg", "logo": "logos/11.jpg" },
+    { "numero": 12, "nome": "Canal GOAT", "categoria": "Esportes", "sobre": "Futebol internacional", "id": "UC_oToDrJ6uca7d1dFVBmLtg", "logo": "logos/12.jpg" },
+    { "numero": 13, "nome": "Xsports", "categoria": "Esportes", "sobre": "Basquete, futebol e outros esportes", "id": "UCH-BU-Os3JSo2L8lBQxE8KA", "logo": "logos/13.jpg" },
+    { "numero": 14, "nome": "BandSports", "categoria": "Esportes", "sobre": "Esporte da Band", "id": "UCEOMB0FexwjN4ViZTZLFrkQ", "logo": "logos/14.jpg" },
+
+    { "numero": 20, "nome": "CNN Brasil", "categoria": "Notícias", "sobre": "Notícias ao vivo", "id": "UCvdwhh_fDyWccR42-rReZLw", "logo": "logos/20.jpg" },
+    { "numero": 21, "nome": "SBT News", "categoria": "Notícias", "sobre": "Notícias ao vivo", "id": "UC376n347Ob5Lwzq2WGzF1AA", "logo": "logos/21.jpg" },
+    { "numero": 22, "nome": "Band Jornalismo", "categoria": "Notícias", "sobre": "Jornal da Band e telejornais", "id": "UCoa-D_VfMkFrCYodrOC9-mA", "logo": "logos/22.jpg" },
+    { "numero": 23, "nome": "Record News", "categoria": "Notícias", "sobre": "Notícias ao vivo", "id": "UCuiLR4p6wQ3xLEm15pEn1Xw", "logo": "logos/23.jpg" },
+    { "numero": 24, "nome": "Jovem Pan News", "categoria": "Notícias", "sobre": "Notícias e debate", "id": "UCP391YRAjSOdM_bwievgaZA", "logo": "logos/24.jpg" },
+    { "numero": 25, "nome": "Times Brasil CNBC", "categoria": "Notícias", "sobre": "Economia e negócios", "id": "UCY-FPXguTtLHSTK5YpQ-sgQ", "logo": "logos/25.jpg" },
+    { "numero": 26, "nome": "BandNews FM", "categoria": "Notícias", "sobre": "Rádio de notícias com imagem", "id": "UCWijW6tW0iI5ghsAbWDFtTg", "logo": "logos/26.jpg" },
+    { "numero": 27, "nome": "RedeTV!", "categoria": "Notícias", "sobre": "Telejornais e programas", "id": "UCd7VVhgnd2eCv9JEghvR_1w", "logo": "logos/27.jpg" },
+    { "numero": 28, "nome": "UOL", "categoria": "Notícias", "sobre": "UOL News", "id": "UCVFbXI6Gu8U2f9Gjtxw4A-Q", "logo": "logos/28.jpg" },
+    { "numero": 29, "nome": "Metrópoles", "categoria": "Notícias", "sobre": "Notícias e política", "id": "UC9mdw2mmn49ZuqGOpSri7Fw", "logo": "logos/29.jpg" },
+    { "numero": 30, "nome": "Jornalismo TV Cultura", "categoria": "Notícias", "sobre": "Jornal da Cultura", "id": "UCXdXYG8dUmEv6jhEji_lSHg", "logo": "logos/30.jpg" },
+    { "numero": 31, "nome": "Euronews em Português", "categoria": "Notícias", "sobre": "Notícias do mundo", "id": "UCUmEPYxmnyQDeRUcFkslmQw", "logo": "logos/31.jpg" },
+
+    { "numero": 40, "nome": "TV Brasil", "categoria": "TV pública", "sobre": "Repórter Brasil e programas", "id": "UCSv9d0kQegylHWpP83jWSQg", "logo": "logos/40.jpg" },
+    { "numero": 41, "nome": "Canal Gov", "categoria": "TV pública", "sobre": "Governo federal", "id": "UCjaWLFTNqLkq3ZY2BJ4NYRg", "logo": "logos/41.jpg" },
+    { "numero": 42, "nome": "TV Senado", "categoria": "TV pública", "sobre": "Sessões do Senado", "id": "UCLgti7NuK0RuW9wty-fxPjQ", "logo": "logos/42.jpg" },
+    { "numero": 43, "nome": "Câmara dos Deputados", "categoria": "TV pública", "sobre": "Sessões da Câmara", "id": "UC-ZkSRh-7UEuwXJQ9UMCFJA", "logo": "logos/43.jpg" },
+    { "numero": 44, "nome": "TV Justiça", "categoria": "TV pública", "sobre": "Sessões do STF e programas", "id": "UC0qlZ5jxxueKNzUERcrllNw", "logo": "logos/44.jpg" },
+
+    { "numero": 50, "nome": "TV Aparecida", "categoria": "Religião", "sobre": "Programação ao vivo", "id": "UCfYrK5JU5EznsnK3wQE7iIg", "logo": "logos/50.jpg" },
+    { "numero": 51, "nome": "Rede Vida", "categoria": "Religião", "sobre": "Programação 24 horas", "id": "UCi6mmUqfytngFLXbhPUDd1A", "logo": "logos/51.jpg" },
+    { "numero": 52, "nome": "Canção Nova", "categoria": "Religião", "sobre": "Missas e programação", "id": "UC6V9mqiVuzd-v3ozUfCtZFA", "logo": "logos/52.jpg" },
+
+    { "numero": 60, "nome": "Lofi Girl", "categoria": "Música e variados", "sobre": "Música calma 24 horas", "id": "UCSJ4gkVC6NrvII8umztf0Ow", "logo": "logos/60.jpg" },
+    { "numero": 61, "nome": "NASA", "categoria": "Música e variados", "sobre": "A Terra vista do espaço", "id": "UCLA_DiR1FfKNvjuUpBHmylQ", "logo": "logos/61.jpg" },
+    { "numero": 62, "nome": "Climatempo", "categoria": "Música e variados", "sobre": "Previsão do tempo", "id": "UC6ozjPR4vgS0lGmj4FLC5QA", "logo": "logos/62.jpg" }
+  ]
+}

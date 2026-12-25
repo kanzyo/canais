@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#121317">
+<meta name="robots" content="noindex">
+<title>Central de Canais</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600&family=Sora:wght@600;700&display=swap">
+<!-- Navegador de TV antigo: nada de recurso novo de CSS/JS aqui (sem gap no flex, clamp, inset, aspect-ratio, ?. ou ??). -->
+<style>
+  :root {
+    color-scheme: dark;
+    --fundo: #121317; --placa: #1e2026; --placa-clara: #2b2e37;
+    --texto: #f6f4f1; --apoio: #a8abb5; --vivo: #ff4a3d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html { font-size: 17px; }
+  body { background: var(--fundo); color: var(--texto); font: 500 1rem/1.4 Figtree, "Segoe UI", Roboto, "Samsung One", Arial, sans-serif; overflow-x: hidden; }
+  button, input { font: inherit; color: inherit; border: 0; background: none; }
+  button { cursor: pointer; }
+  svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  :focus { outline: 3px solid #fff; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .faixa { padding-left: 4vw; padding-right: 4vw; }
+
+  /* topo */
+  .topo { position: relative; z-index: 3; display: flex; align-items: center; padding-top: 22px; padding-bottom: 22px; }
+  h1 { flex: none; display: flex; align-items: center; font: 700 1.15rem/1 Sora, "Segoe UI", sans-serif; margin-right: 34px; }
+  h1 i { display: block; width: 14px; height: 14px; border-radius: 7px; background: var(--vivo); margin-right: 11px; }
+  #filtros { flex: 1 1 auto; display: flex; overflow-x: auto; padding: 5px; scrollbar-width: none; }
+  #filtros::-webkit-scrollbar { display: none; }
+  #filtros button { flex: none; height: 44px; padding: 0 18px; margin-right: 6px; border-radius: 22px; color: #d5d6db; font-weight: 600; }
+  #filtros button:hover { background: rgba(255,255,255,.12); }
+  #filtros button[aria-pressed="true"] { background: #fff; color: #121317; }
+  .procura { flex: none; position: relative; margin-left: 16px; }
+  .procura svg { position: absolute; left: 15px; top: 12px; width: 20px; height: 20px; color: var(--apoio); }
+  #busca { width: 210px; height: 44px; padding: 0 16px 0 44px; border-radius: 22px; background: rgba(255,255,255,.12); -webkit-appearance: none; }
+  #busca::placeholder { color: #c3c5cc; opacity: 1; }
+  #relogio { flex: none; font: 600 1.35rem/1 Sora, "Segoe UI", sans-serif; margin-left: 26px; font-variant-numeric: tabular-nums; }
+
+  /* capa */
+  #capa { position: relative; margin-top: -104px; padding-top: 104px; height: 66vh; min-height: 480px; max-height: 760px; display: flex; align-items: center; overflow: hidden; }
+  #capa-foto { position: absolute; top: 0; right: 0; width: 72%; height: 100%; background: center / cover no-repeat; }
+  #capa::before { content: ""; position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to top, #121317 0, rgba(18,19,23,0) 34%), linear-gradient(to bottom, rgba(18,19,23,.85) 0, rgba(18,19,23,0) 26%), linear-gradient(to right, #121317 28%, rgba(18,19,23,.82) 44%, rgba(18,19,23,0) 78%); }
+  .capa-texto { position: relative; z-index: 2; width: 46%; max-width: 760px; }
+  .capa-canal { display: flex; align-items: center; margin-bottom: 20px; }
+  .capa-canal img { width: 58px; height: 58px; border-radius: 16px; margin-right: 15px; }
+  .capa-canal strong { font-weight: 600; font-size: 1.15rem; margin-right: 14px; }
+  #capa h2 { font: 700 2.7rem/1.14 Sora, "Segoe UI", sans-serif; margin: 0 0 28px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .botoes { display: flex; align-items: center; }
+  #capa-abrir { display: flex; align-items: center; height: 62px; padding: 0 9px 0 28px; border-radius: 31px; background: #fff; color: #121317; font: 700 1.05rem/1 Sora, "Segoe UI", sans-serif; margin-right: 14px; }
+  #capa-abrir span { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; background: var(--vivo); color: #fff; margin-left: 20px; }
+  #capa-abrir svg { fill: currentColor; width: 18px; height: 18px; margin-left: 3px; }
+  #capa-abrir:hover { background: #ffe9e6; }
+
+  .selo { display: inline-block; background: var(--vivo); color: #1c0301; font-size: .8rem; font-weight: 600; line-height: 1; padding: 6px 10px; border-radius: 7px; }
+  .estrela { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; color: var(--apoio); }
+  .estrela:hover { background: rgba(255,255,255,.14); color: #fff; }
+  .estrela[aria-pressed="true"] { color: #fff; }
+  .estrela[aria-pressed="true"] svg { fill: currentColor; }
+  #capa .estrela { width: 62px; height: 62px; border-radius: 31px; background: rgba(255,255,255,.14); color: #fff; }
+
+  /* canais */
+  #aviso { color: var(--apoio); }
+  #grupos section { padding-top: 38px; }
+  #grupos h2 { font: 600 1.35rem/1.2 Sora, "Segoe UI", sans-serif; margin-bottom: 18px; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); grid-gap: 26px 22px; }
+  .canal { position: relative; }
+  .abrir { display: block; width: 100%; text-align: left; border-radius: 18px; }
+  .foto { position: relative; display: block; width: 100%; padding-top: 56.25%; border-radius: 18px; background: var(--placa) center / cover no-repeat; overflow: hidden; transition: transform .16s ease-out; }
+  .foto .selo { position: absolute; left: 12px; top: 12px; }
+  .foto > img { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 20px; }
+  .abrir:focus { outline: 0; }
+  .abrir:focus .foto { box-shadow: 0 0 0 4px var(--fundo), 0 0 0 8px #fff; transform: scale(1.03); }
+  .abrir:hover .foto { transform: scale(1.03); }
+  .dados { display: flex; align-items: flex-start; padding: 14px 46px 0 2px; }
+  .dados > img { flex: none; width: 44px; height: 44px; border-radius: 13px; margin-right: 13px; background: var(--placa); }
+  .linhas { flex: 1 1 auto; }
+  .nome { display: block; font-weight: 600; font-size: 1.06rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .numero { color: var(--apoio); margin-right: 8px; }
+  .programa { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--apoio); font-size: .92rem; line-height: 1.35; margin-top: 2px; }
+  .canal > .estrela { position: absolute; right: -4px; top: 0; margin-top: calc(56.25% + 12px); }  /* % da margem = largura do cartão: cai logo abaixo da foto */
+
+  /* em breve e sem transmissão */
+  .largas { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); grid-gap: 14px; }
+  .fora { background: var(--placa); border-radius: 18px; }
+  .fora:hover { background: var(--placa-clara); }
+  .fora .abrir { height: 100%; }
+  .fora .abrir:focus { outline: 3px solid #fff; }
+  .fora .dados { align-items: center; padding: 14px 58px 14px 14px; }
+  .fora .dados > img { width: 52px; height: 52px; border-radius: 15px; }
+  .fora .programa { -webkit-line-clamp: 1; }
+  .hora { display: block; color: #fff; font-weight: 600; font-size: .92rem; }
+  .canal.fora > .estrela { top: 50%; right: 8px; margin-top: -22px; }
+  #rodape { color: var(--apoio); padding-top: 48px; padding-bottom: 44px; font-size: .95rem; }
+
+  /* canal aberto */
+  #tocador { position: fixed; z-index: 9; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; }
+  .barra { flex: none; display: flex; align-items: center; background: var(--fundo); padding: 10px 16px; }
+  .barra button { flex: none; display: flex; align-items: center; height: 50px; padding: 0 18px; margin-left: 8px; border-radius: 25px; background: var(--placa-clara); font-weight: 600; }
+  .barra button svg { margin-right: 9px; }
+  .barra button:hover { background: #fff; color: #121317; }
+  #voltar { margin: 0 18px 0 0; }
+  #agora-logo { flex: none; width: 46px; height: 46px; border-radius: 13px; margin-right: 13px; }
+  #agora { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #agora strong { font-weight: 600; }
+  #agora span { color: var(--apoio); }
+  #tela { flex: 1 1 auto; position: relative; min-height: 0; }
+  #tela iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+  #semsinal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 20vh 6vw 0; text-align: center; background: var(--fundo); }
+  #semsinal p { font: 600 1.6rem/1.35 Sora, "Segoe UI", sans-serif; max-width: 860px; margin: 0 auto 28px; }
+  #semsinal button { height: 56px; padding: 0 28px; border-radius: 28px; background: #fff; color: #121317; font-weight: 600; }
+
+  @media (min-width: 1800px) { html { font-size: 20px; } .grade { grid-template-columns: repeat(auto-fill, minmax(318px, 1fr)); } .largas { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); } }
+  @media (max-width: 1180px) { .topo { flex-wrap: wrap; } #filtros { order: 5; flex: 1 1 100%; margin-top: 12px; } .procura { margin-left: auto; } #capa { margin-top: -170px; padding-top: 170px; } }
+  @media (max-width: 720px) {
+    html { font-size: 16px; }
+    .faixa { padding-left: 18px; padding-right: 18px; }
+    .topo { padding-top: 16px; padding-bottom: 12px; }
+    h1 { margin-right: 10px; } #relogio { display: none; } #busca { width: 148px; }
+    #capa { display: block; height: auto; min-height: 0; max-height: none; margin-top: 0; padding-top: 0; }
+    #capa::before { display: none; }
+    #capa-foto { position: relative; width: auto; height: 0; padding-top: 56.25%; border-radius: 20px; margin-bottom: 20px; }
+    .capa-texto { width: auto; } .capa-canal { margin-bottom: 12px; }
+    #capa h2 { font-size: 1.55rem; margin-bottom: 20px; }
+    .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 20px 12px; }
+    .dados { padding-right: 34px; } .dados > img { display: none; }
+    .largas { grid-template-columns: minmax(0, 1fr); } .fora .dados > img { display: block; }
+    .barra { flex-wrap: wrap; } .barra button { padding: 0 14px; } #cheia { margin-left: auto; }
+    #voltar { margin-right: 0; } #agora-logo { order: -2; } #agora { order: -1; flex: 1 1 70%; margin-bottom: 10px; } #agora-logo { margin-bottom: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .foto { transition: none; } }
+</style>
+</head>
+<body>
+
+<main id="lista">
+  <header class="topo faixa">
+    <h1><i></i>Central de Canais</h1>
+    <nav id="filtros" aria-label="Categorias"></nav>
+    <div class="procura">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="busca" type="search" placeholder="Buscar" aria-label="Buscar canal" autocomplete="off">
+    </div>
+    <span id="relogio"></span>
+  </header>
+
+  <section id="capa" class="faixa" hidden>
+    <div id="capa-foto"></div>
+    <div class="capa-texto">
+      <div class="capa-canal"><img id="capa-logo" alt=""><strong id="capa-nome"></strong><span class="selo">Ao vivo</span></div>
+      <h2 id="capa-titulo"></h2>
+      <div class="botoes">
+        <button id="capa-abrir" type="button" data-foco="capa">Assistir<span><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></button>
+        <span id="capa-estrela"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="faixa">
+    <p id="aviso" role="status">Vendo o que está no ar…</p>
+    <div id="grupos"></div>
+    <p id="rodape"></p>
+  </div>
+</main>
+
+<section id="tocador" hidden aria-label="Canal aberto">
+  <div class="barra">
+    <button id="voltar" type="button"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button>
+    <img id="agora-logo" alt="">
+    <span id="agora"></span>
+    <button id="anterior" type="button"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>Canal</button>
+    <button id="proximo" type="button"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>Canal</button>
+    <button id="cheia" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tela cheia</button>
+  </div>
+  <div id="tela">
+    <div id="semsinal" hidden>
+      <p id="semsinal-texto"></p>
+      <button id="tentar" type="button">Tentar mesmo assim</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var ESTRELA = '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+  var canais = [], categorias = [];
+  var situacao = null;      // null = ainda não dá para saber
+  var aberto = null;        // canal na tela
+  var filtro = "Todos";
+  var digitado = "", relogioDigito = null;
+  var favoritos = leFavoritos();
+
+  function leFavoritos() {
+    try { return JSON.parse(localStorage.getItem("favoritos")) || []; } catch (e) { return []; }
+  }
+  function gravaFavoritos() {
+    try { localStorage.setItem("favoritos", JSON.stringify(favoritos)); } catch (e) { /* TV sem memória: segue sem salvar */ }
+  }
+  function pega(endereco) {
+    return fetch(endereco).then(function (r) {
+      if (!r.ok) { throw new Error("HTTP " + r.status); }
+      return r.json();
+    });
+  }
+  function semAcento(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function info(canal) { return (situacao && situacao[canal.id]) || null; }
+  function foraDoAr(canal) { var i = info(canal); return Boolean(i && !i.aoVivo); }
+  function noArCerto(canal) { var i = info(canal); return Boolean(i && i.aoVivo); }
+  function eFavorito(canal) { return favoritos.indexOf(canal.id) >= 0; }
+  function cria(tag, classe, texto) {
+    var e = document.createElement(tag);
+    if (classe) { e.className = classe; }
+    if (texto) { e.textContent = texto; }
+    return e;
+  }
+  function logo(canal) {
+    var e = cria("img");
+    e.alt = "";
+    e.onerror = function () { e.style.visibility = "hidden"; };
+    e.src = canal.logo || "";
+    return e;
+  }
+  // "JORNAL TAL | 25/12/2026" -> "JORNAL TAL"
+  function programa(canal) {
+    var i = info(canal);
+    return ((i && i.titulo) || canal.sobre).replace(/\s*[-|,•]?\s*\d{2}\/\d{2}(\/\d{2,4})?\s*$/, "") || canal.sobre;
+  }
+  function dois(n) { return (n < 10 ? "0" : "") + n; }
+  function quando(ms) {
+    var d = new Date(ms), hoje = new Date(), amanha = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1);
+    var dia = d.toDateString() === hoje.toDateString() ? "Hoje" :
+      d.toDateString() === amanha.toDateString() ? "Amanhã" : dois(d.getDate()) + "/" + dois(d.getMonth() + 1);
+    return dia + " às " + d.getHours() + "h" + (d.getMinutes() ? dois(d.getMinutes()) : "");
+  }
+
+  /* ---------- lista ---------- */
+  function estrela(canal, foco) {
+    var b = cria("button", "estrela");
+    b.type = "button";
+    b.innerHTML = ESTRELA;
+    b.setAttribute("data-foco", foco + canal.id);
+    b.setAttribute("aria-pressed", String(eFavorito(canal)));
+    b.setAttribute("aria-label", "Favoritar " + canal.nome);
+    b.onclick = function () {
+      if (eFavorito(canal)) { favoritos.splice(favoritos.indexOf(canal.id), 1); } else { favoritos.push(canal.id); }
+      gravaFavoritos();
+      desenha();
+    };
+    return b;
+  }
+
+  function cartao(canal) {
+    var i = info(canal), fora = foraDoAr(canal);
+    var caixa = cria("div", "canal" + (fora ? " fora" : "")), abrir = cria("button", "abrir");
+    abrir.type = "button";
+    abrir.setAttribute("data-foco", "abrir-" + canal.id);
+    if (!fora) {
+      var foto = cria("span", "foto");
+      if (i && i.video) {
+        foto.style.backgroundImage = "url(https://i.ytimg.com/vi/" + i.video + "/mqdefault.jpg)";
+        foto.appendChild(cria("span", "selo", "Ao vivo"));
+      } else {
+        foto.appendChild(logo(canal));
+      }
+      abrir.appendChild(foto);
+    }
+    var dados = cria("span", "dados"), linhas = cria("span", "linhas"), nome = cria("span", "nome");
+    dados.appendChild(logo(canal));
+    if (fora && i.comeca) { linhas.appendChild(cria("span", "hora", quando(i.comeca))); }
+    nome.appendChild(cria("span", "numero", String(canal.numero)));
+    nome.appendChild(document.createTextNode(canal.nome));
+    linhas.appendChild(nome);
+    linhas.appendChild(cria("span", "programa", programa(canal)));
+    dados.appendChild(linhas);
+    abrir.appendChild(dados);
+    abrir.onclick = function () { abre(canal); };
+    caixa.appendChild(abrir);
+    caixa.appendChild(estrela(canal, "estrela-"));
+    return caixa;
+  }
+
+  function grupo(titulo, itens, largas) {
+    if (!itens.length) { return; }
+    var bloco = cria("section"), grade = cria("div", "grade" + (largas ? " largas" : ""));
+    bloco.appendChild(cria("h2", "", titulo));
+    itens.forEach(function (c) { grade.appendChild(cartao(c)); });
+    bloco.appendChild(grade);
+    $("grupos").appendChild(bloco);
+  }
+
+  function desenhaFiltros() {
+    $("filtros").innerHTML = "";
+    ["Todos", "Favoritos"].concat(categorias).forEach(function (nome) {
+      var b = cria("button", "", nome);
+      b.type = "button";
+      b.setAttribute("data-foco", "filtro-" + nome);
+      b.setAttribute("aria-pressed", String(nome === filtro));
+      b.onclick = function () { filtro = nome; desenha(); };
+      $("filtros").appendChild(b);
+    });
+  }
+
+  function desenhaCapa(canal) {
+    $("capa").hidden = !canal;
+    if (!canal) { return; }
+    var video = info(canal).video, foto = $("capa-foto"), grande = new Image();
+    var base = "https://i.ytimg.com/vi/" + video + "/";
+    if (foto.getAttribute("data-video") !== video) {
+      foto.setAttribute("data-video", video);
+      foto.style.backgroundImage = "url(" + base + "mqdefault.jpg)";
+      grande.onload = function () {
+        // sem foto grande, o YouTube devolve um quadradinho cinza de 120px
+        if (grande.width > 400 && foto.getAttribute("data-video") === video) { foto.style.backgroundImage = "url(" + grande.src + ")"; }
+      };
+      grande.src = base + "maxresdefault.jpg";
+    }
+    $("capa-logo").src = canal.logo || "";
+    $("capa-nome").textContent = canal.nome;
+    $("capa-titulo").textContent = programa(canal).split("|")[0].trim() || canal.nome;
+    $("capa-abrir").onclick = function () { abre(canal); };
+    $("capa-estrela").innerHTML = "";
+    $("capa-estrela").appendChild(estrela(canal, "capa-estrela-"));
+  }
+
+  function desenha() {
+    var ativo = document.activeElement, foco = ativo && ativo.getAttribute("data-foco");
+    var termo = semAcento($("busca").value.trim());
+    var visiveis = canais.filter(function (c) {
+      if (termo) { return semAcento(c.nome + " " + c.categoria + " " + c.sobre).indexOf(termo) >= 0; }
+      return filtro === "Todos" || (filtro === "Favoritos" ? eFavorito(c) : c.categoria === filtro);
+    });
+    var noAr = visiveis.filter(function (c) { return !foraDoAr(c); });
+    var fora = visiveis.filter(foraDoAr);
+    var inteira = !termo && filtro === "Todos";
+    var aoVivo = noAr.filter(noArCerto);
+    desenhaFiltros();
+    desenhaCapa(inteira ? aoVivo.filter(eFavorito)[0] || aoVivo[0] : null);
+    $("grupos").innerHTML = "";
+    if (inteira) {
+      grupo("Favoritos", noAr.filter(eFavorito));
+      categorias.forEach(function (cat) {
+        grupo(cat, noAr.filter(function (c) { return c.categoria === cat && !eFavorito(c); }));
+      });
+    } else {
+      grupo(termo ? "Resultado da busca" : filtro, noAr);
+    }
+    grupo("Em breve", fora.filter(function (c) { return info(c).comeca; }).sort(function (a, b) { return info(a).comeca - info(b).comeca; }), true);
+    grupo("Sem transmissão agora", fora.filter(function (c) { return !info(c).comeca; }), true);
+    if (canais.length && !visiveis.length) {
+      var vazio = cria("section");
+      vazio.appendChild(cria("h2", "", termo ? "Nenhum canal com esse nome" : "Você ainda não tem favoritos. Toque na estrela de um canal."));
+      $("grupos").appendChild(vazio);
+    }
+    if (foco) {
+      var volta = document.querySelector('[data-foco="' + foco + '"]');
+      if (volta) { volta.focus(); }
+    }
+  }
+
+  // No notebook quem responde é o servidor (api/agora); na internet, o arquivo que o robô grava.
+  var fonte = "api/agora";
+  if (/\.github\.io$/.test(location.hostname)) { fonte = "agora.json"; }
+  function atualiza() {
+    pega(fonte + "?" + Date.now()).then(function (r) {
+      var velho = r.atualizado !== undefined && Date.now() - r.atualizado > 2 * 60 * 60 * 1000;
+      situacao = velho ? {} : r.situacao;  // robô parado: mostra todos os canais, sem afirmar quem está no ar
+      $("aviso").textContent = r.consultando && !canais.some(noArCerto) ? "Vendo o que está no ar…" : "";
+      $("rodape").textContent = /^(localhost|127\.)/.test(location.hostname) && r.endereco ?
+        "Em uma TV ligada nesta mesma internet, digite no navegador: " + r.endereco.replace("http://", "") : "";
+      if (!aberto) { desenha(); }
+      setTimeout(atualiza, r.consultando ? 3000 : 60000);
+    }).catch(function () {
+      $("aviso").textContent = "";
+      setTimeout(atualiza, 60000);
+    });
+  }
+
+  /* ---------- canal aberto ---------- */
+  function tiraVideo() {
+    var antigo = $("tela").querySelector("iframe");
+    if (antigo) { antigo.parentNode.removeChild(antigo); }
+  }
+  function poeVideo(canal) {
+    var i = info(canal), quadro = document.createElement("iframe");
+    tiraVideo();
+    $("semsinal").hidden = true;
+    quadro.src = "https://www.youtube.com/embed/" +
+      (i && i.video ? i.video + "?" : "live_stream?channel=" + canal.id + "&") + "autoplay=1&rel=0&playsinline=1&hl=pt-BR";
+    quadro.title = canal.nome;
+    quadro.setAttribute("allow", "autoplay; encrypted-media; fullscreen; picture-in-picture");
+    quadro.setAttribute("allowfullscreen", "");
+    quadro.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    $("tela").appendChild(quadro);
+  }
+  function abre(canal) {
+    var i = info(canal), primeiro = !aberto;
+    aberto = canal;
+    $("lista").hidden = true;
+    $("tocador").hidden = false;
+    $("agora-logo").src = canal.logo || "";
+    $("agora").innerHTML = "";
+    $("agora").appendChild(cria("strong", "", canal.numero + "  " + canal.nome));
+    if (!foraDoAr(canal)) { $("agora").appendChild(cria("span", "", "   " + programa(canal))); }
+    if (foraDoAr(canal)) {
+      tiraVideo();
+      $("semsinal-texto").textContent = canal.nome + " não está transmitindo agora." + (i.comeca ? " Volta " + quando(i.comeca).toLowerCase() + " com " + programa(canal) + "." : "");
+      $("semsinal").hidden = false;
+    } else {
+      poeVideo(canal);
+    }
+    if (primeiro) {
+      $("voltar").focus();
+      history.pushState({ canal: canal.id }, "");  // o botão "voltar" do controle fecha o canal
+    }
+  }
+  function fecha() {
+    var canal = aberto;
+    if (!canal) { return; }
+    aberto = null;
+    tiraVideo();
+    $("tocador").hidden = true;
+    $("lista").hidden = false;
+    desenha();
+    var volta = document.querySelector('[data-foco="abrir-' + canal.id + '"]');
+    if (volta) { volta.focus(); }
+  }
+  function troca(passo) {
+    var fila = canais.filter(function (c) { return !foraDoAr(c); });
+    if (!fila.length) { return; }
+    var pos = -1, k;
+    for (k = 0; k < fila.length; k++) { if (fila[k].id === aberto.id) { pos = k; } }
+    if (pos < 0) { pos = passo > 0 ? -1 : 0; }
+    abre(fila[(pos + passo + fila.length) % fila.length]);
+  }
+
+  $("voltar").onclick = function () { history.back(); };
+  window.addEventListener("popstate", fecha);
+  $("anterior").onclick = function () { troca(-1); };
+  $("proximo").onclick = function () { troca(1); };
+  $("tentar").onclick = function () { poeVideo(aberto); };
+  $("cheia").onclick = function () {
+    var t = $("tela"), pede = t.requestFullscreen || t.webkitRequestFullscreen;
+    if (pede) { pede.call(t); }
+  };
+  $("busca").oninput = desenha;
+
+  /* ---------- controle remoto e teclado ---------- */
+  function anda(tecla) {
+    var area = aberto ? $("tocador") : $("lista"), atual = document.activeElement;
+    var todos = [].filter.call(area.querySelectorAll("button, input"), function (e) { return e.getClientRects().length; });
+    if (atual === document.body || !area.contains(atual)) {
+      var comeco = !aberto && !$("capa").hidden ? $("capa-abrir") : todos[0];
+      if (comeco) { comeco.focus(); }
+      return;
+    }
+    var a = atual.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2, melhor = null, menor = Infinity;
+    todos.forEach(function (e) {
+      if (e === atual) { return; }
+      var b = e.getBoundingClientRect(), dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay, frente, lado;
+      if (tecla === "ArrowRight" || tecla === "ArrowLeft") { frente = tecla === "ArrowRight" ? dx : -dx; lado = Math.abs(dy); }
+      else { frente = tecla === "ArrowDown" ? dy : -dy; lado = Math.abs(dx); }
+      if (frente < 5) { return; }
+      // subindo ou descendo, a estrela do cartão não atrapalha o caminho
+      var custo = frente + lado * 2.5 + (/Up|Down/.test(tecla) && e.className === "estrela" ? 600 : 0);
+      if (custo < menor) { menor = custo; melhor = e; }
+    });
+    if (melhor) {
+      melhor.focus();
+      if (!aberto) { var r = melhor.getBoundingClientRect(); window.scrollBy(0, r.top + r.height / 2 - window.innerHeight / 2); }
+    }
+  }
+  document.addEventListener("keydown", function (ev) {
+    var noCampo = document.activeElement === $("busca");
+    if (/^Arrow/.test(ev.key) && !(noCampo && /Left|Right/.test(ev.key))) { ev.preventDefault(); anda(ev.key); return; }
+    if (noCampo || ev.ctrlKey || ev.altKey || ev.metaKey) { return; }
+    if (aberto && (ev.key === "Escape" || ev.key === "Backspace")) { ev.preventDefault(); history.back(); return; }
+    if (aberto && (ev.key === "PageUp" || ev.key === "ChannelUp")) { ev.preventDefault(); troca(1); return; }
+    if (aberto && (ev.key === "PageDown" || ev.key === "ChannelDown")) { ev.preventDefault(); troca(-1); return; }
+    if (/^[0-9]$/.test(ev.key)) {
+      digitado += ev.key;
+      clearTimeout(relogioDigito);
+      relogioDigito = setTimeout(function () {
+        var n = Number(digitado);
+        digitado = "";
+        canais.forEach(function (c) { if (c.numero === n) { abre(c); } });
+      }, 1200);
+    }
+  });
+
+  function relogio() { var d = new Date(); $("relogio").textContent = dois(d.getHours()) + ":" + dois(d.getMinutes()); }
+  relogio();
+  setInterval(relogio, 10000);
+
+  pega("canais.json").then(function (dados) {
+    categorias = dados.categorias;
+    canais = dados.canais;
+    desenha();
+    atualiza();
+  }).catch(function () {
+    $("aviso").textContent = "Não consegui carregar os canais. Confira a internet e atualize a página.";
+  });
+})();
+</script>
+</body>
+</html>
